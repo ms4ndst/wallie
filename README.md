@@ -1,53 +1,310 @@
 # Wallie
 
-A lightweight Windows 11 wallpaper manager that lives in the system tray. Set wallpaper folders, cycle through random wallpapers, browse your image collection, and control how wallpapers are displayed — all from a tray icon.
+<div align="center">
+
+**A lightweight, elegant wallpaper manager for Windows 11**
+
+Built with C# and WPF • Catppuccin Mocha Design System • System Tray Integration
+
+[Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Building](#-building-from-source) • [Documentation](#-documentation)
+
+</div>
 
 ---
 
-## Table of Contents
+## 📖 Overview
 
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Running Wallie](#running-wallie)
-- [Usage](#usage)
-  - [Tray Menu](#tray-menu)
-  - [Settings Window](#settings-window)
-  - [Browser Window](#browser-window)
-- [Wallpaper Fit Modes](#wallpaper-fit-modes)
-- [Configuration File](#configuration-file)
-- [Project Structure](#project-structure)
-- [How It Works](#how-it-works)
-  - [Threading Model](#threading-model)
-  - [Setting Wallpapers on Windows](#setting-wallpapers-on-windows)
-  - [Fit Mode Registry Keys](#fit-mode-registry-keys)
-- [Running on Startup](#running-on-startup)
-- [Troubleshooting](#troubleshooting)
+Wallie is a minimalist wallpaper manager that lives quietly in your system tray, giving you instant access to your wallpaper collection. Set multiple source folders, cycle through random wallpapers with a single click, or browse your entire collection with a beautiful preview interface.
+
+Originally built as a Python application, Wallie has been completely rewritten in C# to provide native Windows integration, better performance, and professional MSIX packaging for clean installation and uninstallation.
 
 ---
 
-## Features
+## ✨ Features
 
-- **System tray icon** — Wallie runs silently in the background with no taskbar window.
-- **Next Random Wallpaper** — Instantly cycle to a random image from your configured folders. Will not repeat the same wallpaper twice in a row.
-- **Browse & Select** — Open a visual browser showing all images in a folder with a live preview pane. Click once to preview, then apply.
-- **Settings** — Add or remove wallpaper source folders. Change the display style (Fill, Fit, Stretch, Center, Tile, Span).
-- **Persistent config** — All settings are saved to `config.json` and restored on next launch.
-- **Recursive folder scanning** — All subfolders within a wallpaper folder are scanned automatically.
-- **Supported formats** — JPG, JPEG, PNG, BMP, WEBP, TIFF.
+### Core Functionality
+- **🖼️ Next Random Wallpaper** — Cycle through your collection with one click; never shows the same image twice in a row
+- **🔍 Visual Browser** — Browse all images in a folder with live preview and instant application
+- **⚙️ Flexible Settings** — Add multiple source folders, choose from 6 display modes (Fill, Fit, Stretch, Center, Tile, Span)
+- **🚀 Start with Windows** — Optionally launch automatically on system startup
+- **💾 Persistent Configuration** — All settings saved automatically to `%LocalAppData%\Wallie\config.json`
+
+### Technical Highlights
+- **System Tray Integration** — Runs silently in the background with no taskbar window
+- **Recursive Scanning** — Automatically includes all subfolders in your wallpaper directories
+- **Multiple Formats** — Supports JPG, JPEG, PNG, BMP, WEBP, and TIFF
+- **MSIX Packaging** — Professional installer with clean uninstallation
+- **Catppuccin Mocha** — Beautiful, carefully crafted dark theme throughout the UI
 
 ---
 
-## Screenshots
+## 🎨 Design Philosophy
 
-> The tray icon appears in the Windows notification area (bottom-right corner of the taskbar). Right-click it to open the menu.
+Wallie embraces the **Catppuccin Mocha** design system, featuring:
+- **Consistent Color Palette** — Carefully selected colors for UI elements, actions, and states
+- **Smooth Interactions** — Intuitive hover states and responsive controls
+- **Dark-First Design** — Easy on the eyes during extended use
+- **Typography** — Clean Inter font for UI elements, JetBrains Mono for technical content
+
+---
+
+## 🚀 Installation
+
+### Quick Install (Recommended)
+
+1. **Download the latest release**
+   - Get `Wallie.msix` and `Wallie.cer` from the [releases page](#) or build folder
+
+2. **Trust the certificate** (first-time only, requires administrator):
+   ```powershell
+   Import-Certificate -FilePath Wallie.cer -CertStoreLocation Cert:\LocalMachine\Root
+   ```
+
+3. **Install the MSIX package**:
+   ```powershell
+   Add-AppxPackage -Path Wallie.msix
+   ```
+
+4. **Launch Wallie** from the Start menu
+
+### Requirements
+
+- **Runtime:** Windows 10 (version 1809+) or Windows 11
+- **Build:** .NET 8 SDK, Windows 10/11 SDK (for building from source)
+
+---
+
+## 💡 Usage
+
+### First Launch
+
+1. Look for the **Wallie** icon in your system tray (bottom-right corner)
+2. Right-click the icon to open the context menu
+3. Select **Settings...** to configure your wallpaper folders
+
+### Tray Menu
+
+**Right-click the tray icon** to access:
+
+- **Next Random Wallpaper** (⭐ Default action) — Instantly switch to a random image
+- **Browse & Select...** — Open the visual browser
+- **Settings...** — Configure folders and preferences
+- **Exit** — Close Wallie
+
+**Double-click the tray icon** to quickly change wallpaper (same as "Next Random Wallpaper").
+
+### Settings Window
+
+**Wallpaper Folders:**
+- Click **Add Folder...** to select directories containing wallpapers
+- Click **Remove Selected** to remove a folder from the list
+- All subfolders are scanned automatically
+
+**Wallpaper Style:**
+- **Fill** (Default) — Fills the screen, cropping if necessary
+- **Fit** — Fits the entire image, adding letterboxing if needed
+- **Stretch** — Stretches to fill the screen (may distort aspect ratio)
+- **Center** — Centers the image at its original size
+- **Tile** — Repeats the image as tiles
+- **Span** — Spans the image across multiple monitors
+
+**Start with Windows:**
+- Check this box to launch Wallie automatically when Windows starts
+- Uses a registry entry in `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`
+
+### Browser Window
+
+1. **Select a folder** from the dropdown menu
+2. **Click an image** in the list to preview it
+3. **Click "Apply Wallpaper"** to set it as your background
+   - The wallpaper applies instantly and the window closes
+
+---
+
+## 🛠️ Building from Source
+
+### Prerequisites
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Windows 10/11 SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/) (for MSIX packaging)
+- Git (for cloning the repository)
+
+### Build Commands
+
+```batch
+# Clone the repository
+git clone https://github.com/yourusername/wallie.git
+cd wallie
+
+# Debug build
+build.bat
+
+# Release build
+build.bat release
+
+# Create signed MSIX package
+build.bat msix
+
+# Clean build artifacts
+build.bat clean
+```
+
+### MSIX Packaging
+
+The first MSIX build automatically creates a self-signed certificate:
+- **Wallie.pfx** — Private key (keep secret, gitignored)
+- **Wallie.cer** — Public certificate (distribute to users)
+- Default password: `Wallie!dev`
+
+To recreate the certificate:
+```batch
+recreate-cert.bat
+```
+
+For detailed build documentation, see [BUILD-MSIX.md](BUILD-MSIX.md).
+
+---
+
+## 📖 Documentation
+
+- **[README-CSHARP.md](README-CSHARP.md)** — Complete user guide with troubleshooting
+- **[BUILD-MSIX.md](BUILD-MSIX.md)** — MSIX packaging process and certificate management
+
+---
+
+## 📂 Project Structure
 
 ```
-┌─────────────────────────────┐
-│  Next Random Wallpaper      │
-│  Browse & Select...         │
-│  Settings...                │
+Wallie/
+├── Wallie.sln                  # Visual Studio solution
+├── Wallie.Core/                # Core library
+│   ├── ConfigManager.cs        # Configuration persistence
+│   ├── WallpaperManager.cs     # Windows wallpaper API
+│   └── StartupManager.cs       # Start with Windows registry management
+├── Wallie.App/                 # WPF application
+│   ├── App.xaml                # Application entry point
+│   ├── MainWindow.xaml         # Hidden main window + system tray
+│   ├── Views/
+│   │   ├── SettingsWindow.xaml # Settings dialog
+│   │   └── BrowserWindow.xaml  # Image browser with preview
+│   ├── Themes/
+│   │   └── Catppuccin.xaml     # Catppuccin Mocha color system
+│   ├── Assets/                 # MSIX logos and icons (auto-generated)
+│   └── Package.appxmanifest    # MSIX manifest
+├── scripts/
+│   ├── build-all.ps1           # Full MSIX build pipeline
+│   ├── build-msix.ps1          # MSIX packaging script
+│   ├── create-certificate.ps1  # Self-signed certificate generator
+│   ├── generate-assets.ps1     # Placeholder asset generator
+│   └── generate-icon.ps1       # Tray icon generator
+├── build.bat                   # Build wrapper script
+├── recreate-cert.bat           # Certificate recreation helper
+└── dist/                       # Build output (gitignored)
+```
+
+---
+
+## 🎯 Roadmap
+
+Future enhancements being considered:
+
+- [ ] Wallpaper scheduling (time-based automatic changes)
+- [ ] Favorites/collections system
+- [ ] Multiple monitor individual control
+- [ ] Slideshow mode with customizable intervals
+- [ ] Image filters and effects
+- [ ] Wallpaper download from online sources
+- [ ] Context menu thumbnail previews
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Whether it's bug reports, feature requests, or code contributions, feel free to open an issue or pull request.
+
+### Development Setup
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Make your changes and test thoroughly
+4. Commit with clear messages: `git commit -m 'Add amazing feature'`
+5. Push to your fork: `git push origin feature/amazing-feature`
+6. Open a Pull Request
+
+---
+
+## 📝 License
+
+**MIT License**
+
+Copyright (c) 2026 Wallie Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 🙏 Credits & Acknowledgments
+
+### Design System
+- **[Catppuccin](https://github.com/catppuccin/catppuccin)** — The soothing pastel theme that powers Wallie's beautiful UI
+  - Mocha flavor for the default dark theme
+  - Carefully crafted color palette for excellent readability and aesthetics
+
+### Libraries & Dependencies
+- **[H.NotifyIcon.Wpf](https://github.com/HavenDV/H.NotifyIcon)** — System tray icon implementation for WPF
+- **[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)** — MVVM helpers and utilities
+- **[.NET 8](https://dotnet.microsoft.com/)** — Microsoft's cross-platform development framework
+- **[Windows App SDK](https://learn.microsoft.com/windows/apps/windows-app-sdk/)** — Modern Windows development platform
+
+### Typography
+- **[Inter](https://rsms.me/inter/)** — UI font family by Rasmus Andersson
+- **[JetBrains Mono](https://www.jetbrains.com/lp/mono/)** — Monospace font for code and technical content
+
+### Inspiration
+- Original **Wallie Python implementation** — The proof-of-concept that validated the idea
+- **[meeting-reminder-win](https://github.com/yourusername/meeting-reminder-win)** — Reference project for MSIX packaging patterns
+
+### Tools
+- **[Visual Studio](https://visualstudio.microsoft.com/)** / **[VS Code](https://code.visualstudio.com/)** — Development environments
+- **[Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/)** — For makeappx.exe and signtool.exe
+- **[Git](https://git-scm.com/)** — Version control
+
+---
+
+## 📧 Support
+
+Having issues or questions?
+
+- 📖 Check the [documentation](README-CSHARP.md) and [troubleshooting guide](README-CSHARP.md#troubleshooting)
+- 🐛 [Open an issue](https://github.com/yourusername/wallie/issues) for bug reports
+- 💡 [Start a discussion](https://github.com/yourusername/wallie/discussions) for feature ideas
+- ⭐ Star the project if you find it useful!
+
+---
+
+<div align="center">
+
+**Made with ❤️ and powered by Catppuccin Mocha**
+
+*Wallie • Simple • Beautiful • Functional*
+
+</div>
 │ ─────────────────────────── │
 │  Exit                       │
 └─────────────────────────────┘

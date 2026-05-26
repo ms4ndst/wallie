@@ -1,4 +1,64 @@
-__pycache__/
-*.pyc
-*.pyo
+## Wallie - C# / .NET Project .gitignore
+
+# Visual Studio / .NET
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# NuGet Packages
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# MSIX / AppX
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+AppPackages/
+BundleArtifacts/
+
+# Certificate files (keep these private!)
+*.pfx
+*.cer
+
+# Distribution output
+dist/
+publish/
+
+# Local configuration
+config.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude settings (local only)
 .claude/settings.local.json
+
