@@ -64,16 +64,21 @@ Files:
 ### Recreate Certificate
 
 ```batch
+# Set the certificate password environment variable first
+set WALLIE_CERT_PASSWORD=YourSecurePassword
 recreate-cert.bat
 ```
 
 Or manually:
 ```powershell
-$pass = ConvertTo-SecureString 'YourPassword' -AsPlainText -Force
+# Use environment variable for security
+$pass = ConvertTo-SecureString $env:WALLIE_CERT_PASSWORD -AsPlainText -Force
 .\scripts\create-certificate.ps1 -Password $pass -Subject 'CN=Your Publisher'
 ```
 
-**Important**: The `Publisher` in `Wallie.App\Package.appxmanifest` must match the certificate subject exactly.
+**Important**: 
+- The `Publisher` in `Wallie.App\Package.appxmanifest` must match the certificate subject exactly.
+- Never commit the certificate password to source control. Use the `WALLIE_CERT_PASSWORD` environment variable.
 
 ---
 

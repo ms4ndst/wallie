@@ -21,7 +21,11 @@ Write-Host ""
 
 if (-not (Test-Path $pfxPath)) {
     Write-Host "Certificate not found. Creating..." -ForegroundColor Yellow
-    $pass = ConvertTo-SecureString 'Wallie!dev' -AsPlainText -Force
+    if (-not $env:WALLIE_CERT_PASSWORD) {
+        Write-Error "WALLIE_CERT_PASSWORD environment variable not set"
+        exit 1
+    }
+    $pass = ConvertTo-SecureString $env:WALLIE_CERT_PASSWORD -AsPlainText -Force
     & (Join-Path $PSScriptRoot 'create-certificate.ps1') -Password $pass -Subject 'CN=Wallie Developer'
     Write-Host ""
 } else {
@@ -32,7 +36,11 @@ if (-not (Test-Path $pfxPath)) {
 # ----- Build MSIX -------------------------------------------------------------
 
 Write-Host "Building MSIX package..." -ForegroundColor Cyan
-$pass = ConvertTo-SecureString 'Wallie!dev' -AsPlainText -Force
+if (-not $env:WALLIE_CERT_PASSWORD) {
+    Write-Error "WALLIE_CERT_PASSWORD environment variable not set"
+    exit 1
+}
+$pass = ConvertTo-SecureString $env:WALLIE_CERT_PASSWORD -AsPlainText -Force
 & (Join-Path $PSScriptRoot 'build-msix.ps1') -Password $pass
 
 Write-Host ""
