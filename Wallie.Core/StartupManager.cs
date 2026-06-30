@@ -1,60 +1,79 @@
 using Microsoft.Win32;
+using Windows.ApplicationModel;
 
 namespace Wallie.Core;
 
-/// <summary>
-/// Manage the HKCU Run entry so Wallie launches with Windows.
-/// </summary>
 public static class StartupManager
 {
+    private const string StartupTaskId = "WallieStartup";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "Wallie";
 
     public static bool IsEnabled()
     {
+        if (IsPackaged())
+        {
+            var task = StartupTask.GetAsync(StartupTaskId).AsTask().GetAwaiter().GetResult();
+            return task.State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
+        }
+
+        using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: false);
+        return key?.GetValue(ValueName) is string s && !string.IsNullOrEmpty(s);
+    }
+
+    public static void Set(bool enable)
+    {
+        if (IsPackaged())
+        {
+            var task = StartupTask.GetAsync(StartupTaskId).AsTask().GetAwaiter().GetResult();
+
+            if (enable)
+            {
+                if (task.State == StartupTaskState.Disabled)
+                {
+                    _ = task.RequestEnableAsync().AsTask().GetAwaiter().GetResult();
+                }
+                // DisabledByUser / DisabledByPolicy: cannot re-enable in code;
+                // user must toggle it in Settings → Apps → Startup.
+            }
+            else if (task.State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy)
+            {
+                task.Disable();
+            }
+            return;
+        }
+
+        using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true)
+                        ?? Registry.CurrentUser.CreateSubKey(RunKey, writable: true)
+                        ?? throw new InvalidOperationException($"Cannot open or create HKCU\\{RunKey}.");
+
+        if (enable)
+        {
+            key.SetValue(ValueName, $"\"{GetExecutablePath()}\"");
+        }
+        else
+        {
+            key.DeleteValue(ValueName, throwOnMissingValue: false);
+        }
+    }
+
+    private static bool IsPackaged()
+    {
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: false);
-            var value = key?.GetValue(ValueName) as string;
-            return !string.IsNullOrEmpty(value);
+            _ = Package.Current.Id;
+            return true;
         }
-        catch
+        catch (InvalidOperationException)
         {
             return false;
         }
     }
 
-    public static void Set(bool enable)
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true)
-                            ?? Registry.CurrentUser.CreateSubKey(RunKey, writable: true);
-
-            if (enable)
-            {
-                var exe = GetExecutablePath();
-                key.SetValue(ValueName, $"\"{exe}\"");
-            }
-            else
-            {
-                try { key.DeleteValue(ValueName, throwOnMissingValue: false); }
-                catch { }
-            }
-        }
-        catch
-        {
-            // Fail silently
-        }
-    }
-
     private static string GetExecutablePath()
     {
-        var exe = Environment.ProcessPath;
-        if (!string.IsNullOrEmpty(exe))
-            return exe!;
-
-        var loc = System.Reflection.Assembly.GetEntryAssembly()?.Location;
-        return loc ?? "Wallie.exe";
+        return Environment.ProcessPath
+               ?? System.Reflection.Assembly.GetEntryAssembly()?.Location
+               ?? "Wallie.exe";
     }
 }
